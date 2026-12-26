@@ -1,25 +1,18 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><title>Laminat — раскладка пола</title>
 <style>
-*{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:#0A1922 linear-gradient(#0D1E28,#08141B);color:#F4F7F9;font:500 14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-variant-numeric:tabular-nums}
-header{padding:10px 14px}h1{font-size:18px}#info{color:#B4C7D2}
-#view{flex:1;min-height:0;perspective:1400px}
-canvas{width:100%;height:100%;display:block;touch-action:none;transition:transform .4s}
-.tilt canvas{transform:rotateX(28deg)}
-nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
-button{font:inherit;color:inherit;background:#1A323E;border:1px solid #8cbed22e;border-radius:10px;padding:10px 12px;cursor:pointer}
-button.on{background:#3A3122;border-color:#E5B54A;color:#F0BD4F}
-#sheet{position:fixed;left:8px;right:8px;bottom:8px;max-width:460px;margin:auto;background:#0E212B;border:1px solid #8cbed22e;border-radius:18px;padding:16px;box-shadow:0 8px 28px #0008}
-#sheet[hidden]{display:none}
-.m{border:1px solid #8cbed22e;border-radius:12px;padding:12px;margin-top:10px;background:#132935}
-.m b{font-size:16px}.big{font-size:24px;font-weight:800;color:#3BD19B}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:#0A1922;color:#F4F7F9;font:14px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header,nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px;justify-content:center}
+canvas{flex:1;min-height:0;width:100%;touch-action:none}
+#panel{max-height:40%;overflow:auto;padding:0 10px 8px;width:100%;max-width:640px;margin:auto}
+button,select,input{font:inherit;color:inherit;background:#1A323E;border:1px solid #8cbed244;border-radius:9px;padding:8px}
+input{width:100%}button.on{background:#3A3122;border-color:#E5B54A;color:#F0BD4F}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}label{color:#B4C7D2;font-size:12px}
+.m{background:#132935;border-radius:12px;padding:10px;margin:6px 0}.big{font-size:19px;font-weight:700;color:#3BD19B}
 </style></head><body>
-<header><h1>Раскладка пола</h1><div id="info"></div></header>
-<div id="view"><canvas id="c"></canvas></div>
-<nav>
-<button id="bF" class="on">Мебель</button><button id="bR">Дверь 82 см</button><button id="bC">Ёлочка по центру</button><button id="b3">3D</button><button id="bS">Покрытия</button>
-</nav>
-<div id="sheet" hidden></div>
+<header><select id="tpl" aria-label="Шаблон квартиры"></select><button id="b3">3D</button><button id="bc">По центру комнаты</button></header>
+<canvas id="c"></canvas>
+<nav><button data-t="floor">Покрытие</button><button data-t="plan">Планировка</button><button data-t="calc">Расчёт</button></nav>
+<div id="panel"></div>
 <script src="app.js"></script></body></html>
