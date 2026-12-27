@@ -12,10 +12,15 @@ input{width:100%}button.on{background:#3A3122;border-color:#E5B54A;color:#F0BD4F
 .m{background:#132935;border-radius:12px;padding:10px;margin:6px 0}.big{font-size:19px;font-weight:700;color:#3BD19B}
 #sum{display:flex;gap:6px;padding:0 8px}#sum div{flex:1;background:#132935;border-radius:12px;padding:6px 10px}#sum b{display:block;font-size:18px;color:#3BD19B}#sum small{color:#B4C7D2;font-size:11px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.chips button{white-space:nowrap}label select{display:block;width:100%;color:#F4F7F9;font-size:14px}nav button{flex:1}
+[hidden]{display:none!important}header{flex-wrap:nowrap;padding:6px}#sum div{padding:3px 8px}#sum b{font-size:15px}#sum label{display:none}
+main{flex:1;min-height:0;display:flex;flex-direction:column}main canvas{flex:1;min-height:0}
+#panel{flex:none;max-height:55%;margin:0 auto;border-top:1px solid #8cbed244;padding-top:6px}nav{flex-wrap:nowrap;padding:6px}
+#start{position:fixed;inset:0;background:#0A1922;overflow:auto;padding:20px;text-align:center}#list{display:grid;gap:8px;max-width:420px;margin:14px auto}#list button{padding:14px;text-align:left}
+@media(min-width:900px){main{flex-direction:row}#panel{width:340px;max-height:none;margin:0;border:0}}
 </style></head><body>
-<header><select id="tpl" aria-label="Шаблон квартиры"></select><button id="b3">3D</button><button id="bc">По центру</button></header>
+<header><button id="flat">⌂ Квартира</button><button id="b3">3D</button><button id="brot">⟳</button><button id="bc">По центру</button></header>
 <div id="sum"></div>
-<canvas id="c"></canvas>
+<main><canvas id="c"></canvas><div id="panel" hidden></div></main>
 <nav><button data-t="floor">Пол</button><button data-t="plan">Планировка</button><button data-t="calc">Смета</button></nav>
-<div id="panel"></div>
+<div id="start" hidden><b>Выбери квартиру</b><div id="list"></div><button id="close">Закрыть</button></div>
 <script src="app.js"></script></body></html>
