@@ -17,6 +17,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}main canvas{flex:1;m
 #panel{flex:none;max-height:55%;margin:0 auto;border-top:1px solid #8cbed244;padding-top:6px}nav{flex-wrap:nowrap;padding:6px}
 #start{position:fixed;inset:0;background:#0A1922;overflow:auto;padding:20px;text-align:center}#list{display:grid;gap:8px;max-width:420px;margin:14px auto}#list button{padding:14px;text-align:left}
 @media(min-width:900px){main{flex-direction:row}#panel{width:340px;max-height:none;margin:0;border:0}}
+main{flex-direction:row}main canvas{flex:1 1 0;min-width:0;width:0}
+#panel{flex:none;width:min(52vw,340px);max-height:none;margin:0;border:0;border-left:1px solid #8cbed244;padding:6px}
+#panel .g{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#panel .chips{flex-wrap:wrap}#panel .chips button{white-space:normal;flex:1 1 auto}#panel button,#panel select{min-width:0;max-width:100%}.big{font-size:16px}
 </style></head><body>
 <header><button id="flat">⌂ Квартира</button><button id="b3">3D</button><button id="brot">⟳</button><button id="bc">По центру</button></header>
 <div id="sum"></div>
