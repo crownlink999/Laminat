@@ -10,9 +10,12 @@ button,select,input{font:inherit;color:inherit;background:#1A323E;border:1px sol
 input{width:100%}button.on{background:#3A3122;border-color:#E5B54A;color:#F0BD4F}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}label{color:#B4C7D2;font-size:12px}
 .m{background:#132935;border-radius:12px;padding:10px;margin:6px 0}.big{font-size:19px;font-weight:700;color:#3BD19B}
+#sum{display:flex;gap:6px;padding:0 8px}#sum div{flex:1;background:#132935;border-radius:12px;padding:6px 10px}#sum b{display:block;font-size:18px;color:#3BD19B}#sum small{color:#B4C7D2;font-size:11px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.chips button{white-space:nowrap}label select{display:block;width:100%;color:#F4F7F9;font-size:14px}nav button{flex:1}
 </style></head><body>
-<header><select id="tpl" aria-label="Шаблон квартиры"></select><button id="b3">3D</button><button id="bc">По центру комнаты</button></header>
+<header><select id="tpl" aria-label="Шаблон квартиры"></select><button id="b3">3D</button><button id="bc">По центру</button></header>
+<div id="sum"></div>
 <canvas id="c"></canvas>
-<nav><button data-t="floor">Покрытие</button><button data-t="plan">Планировка</button><button data-t="calc">Расчёт</button></nav>
+<nav><button data-t="floor">Пол</button><button data-t="plan">Планировка</button><button data-t="calc">Смета</button></nav>
 <div id="panel"></div>
 <script src="app.js"></script></body></html>

@@ -3,23 +3,24 @@
 const T=120,H=400;
 const MAT={lam:['Ламинат 1290×193',1290,193,8,0,'#c99d6b'],par:['Паркетная доска 600×100',600,100,20,0,'#d2a672'],
  t6060:['Плитка 60×60',600,600,4,2,'#cfc8bc'],t12060:['Плитка 120×60',1200,600,2,2,'#ddc6a2'],t4545:['Плитка 45×45',450,450,7,2,'#bfc5c6'],t3060:['Плитка 30×60',600,300,8,2,'#d6d2cb'],own:['Свой размер',800,800,3,2,'#c8b7a6']};
-const PAT={straight:'Прямая',half:'Вразбежку 1/2',third:'Вразбежку 1/3',diag:'По диагонали',herring:'Ёлочка'};
-const R=(n,x,y,w,h,m='lam',p='third')=>[n,x,y,w,h,m,p];
+const PAT={herring:'Ёлочка английская',chev45:'Французская (шеврон 45°)',chev60:'Венгерская (шеврон 60°)',double:'Двойная ёлочка',third:'Вразбежку 1/3',half:'Вразбежку 1/2',straight:'Прямая'};
+const DIR={0:'Обычно',90:'Повернуть',45:'По диагонали'},WET=/Ванн|Туалет|Сануз|Лодж|Балк/;
+const R=(n,x,y,w,h,m='lam',p='herring')=>[n,x,y,w,h,m,p];
 const wet=(n,x,y,w,h)=>R(n,x,y,w,h,'t6060','straight');
 const TPL={
- '2-комн. раздельная':{r:[R('Зал',0,0,3400,5200),R('Спальня',6340,0,3000,4200),R('Кухня',3520,0,2700,3000,'t6060','straight'),R('Коридор',3520,3120,2700,2080),wet('Ванная',6340,4320,1700,1500),wet('Туалет',8160,4320,1180,1500)],
+ '2-комн. раздельная':{r:[R('Зал',0,0,3400,5200),R('Спальня',6340,0,3000,4200),R('Кухня',3520,0,2700,3000),R('Коридор',3520,3120,2700,2080),wet('Ванная',6340,4320,1700,1500),wet('Туалет',8160,4320,1180,1500)],
   d:[[0,'r',3600,900],[1,'l',3300,800],[2,'b',900,800],[3,'b',800,900],[4,'l',300,700],[4,'r',400,600]]},
  '2-комн. евро (кухня-гостиная)':{r:[R('Кухня-гостиная',0,0,4600,5000),R('Спальня 1',4720,0,3200,3600),R('Спальня 2',8040,0,2800,3600),R('Коридор',4720,3720,4000,1280),wet('Санузел',8840,3720,2000,1900)],
   d:[[0,'r',3900,900],[1,'b',300,800],[2,'b',100,600],[3,'b',1500,900],[4,'l',300,700]]},
- '2-комн. компактная':{r:[R('Зал',0,0,3100,4400),R('Спальня',3220,0,2700,3200),R('Прихожая',3220,3320,1500,2400),wet('Санузел',4840,3320,1700,2000),R('Кухня',0,4520,3100,2200,'t3060','half')],
+ '2-комн. компактная':{r:[R('Зал',0,0,3100,4400),R('Спальня',3220,0,2700,3200),R('Прихожая',3220,3320,1500,2400),wet('Санузел',4840,3320,1700,2000),R('Кухня',0,4520,3100,2200)],
   d:[[0,'r',3400,800],[1,'b',200,800],[2,'r',300,700],[4,'r',300,800],[2,'b',300,900]]},
- '1-комн.':{r:[R('Спальня',0,1230,3500,5400,'par','herring'),R('Кухня',3620,0,3200,5000,'par','herring'),R('Коридор',3620,5120,1400,1900,'par','herring'),wet('Санузел',5140,5120,1900,1800),wet('Лоджия',0,0,3500,1110)],
+ '1-комн.':{r:[R('Спальня',0,1230,3500,5400),R('Кухня',3620,0,3200,5000),R('Коридор',3620,5120,1400,1900),wet('Санузел',5140,5120,1900,1800),wet('Лоджия',0,0,3500,1110)],
   d:[[0,'r',4200,820],[1,'b',300,900],[2,'b',250,900],[3,'l',500,700],[4,'r',150,750]]},
  'Пустой план':{r:[R('Комната 1',0,0,4000,3000)],d:[]}};
 const copy=o=>JSON.parse(JSON.stringify(o)),$=id=>document.getElementById(id);
-let st={name:Object.keys(TPL)[0],...copy(Object.values(TPL)[0]),off:{},own:[800,800,3],price:{},res:5};
-try{Object.assign(st,JSON.parse(localStorage.getItem('laminat2'))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem('laminat2',JSON.stringify(st))}catch(e){}};
+let st={name:Object.keys(TPL)[0],...copy(Object.values(TPL)[0]),off:{},own:[800,800,3],m:'lam',p:'herring',dir:0,wet:'t6060',price:{},res:5};
+try{Object.assign(st,JSON.parse(localStorage.getItem('laminat3')||localStorage.getItem('laminat2'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('laminat3',JSON.stringify(st))}catch(e){}};
 const cv=$('c'),g=cv.getContext('2d');
 let tab='floor',sel=0,tilt=false,s=.05,ox=0,oy=0,drag=null,under=null,underW=10000,groups={};
 const mat=k=>k==='own'?['Свой размер',st.own[0],st.own[1],st.own[2],2,'#c8b7a6']:MAT[k];
@@ -41,26 +42,41 @@ function walls(){
 // элементы укладки, покрывающие прямоугольники rs
 function lay(mk,pk,rs){
   const [,L,W,,gap]=mat(mk),[dx,dy]=st.off[mk+pk]||[0,0],l=L+gap,w=W+gap;
-  const ang=pk==='diag'||pk==='herring'?Math.PI/4:0,C=Math.cos(ang),S=Math.sin(ang),out=[];
+  const ang=((pk==='herring'||pk==='double'?45:0)+(gap?0:+st.dir))*Math.PI/180,C=Math.cos(ang),S=Math.sin(ang),out=[];
   const q=rs.flatMap(([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d]]).map(([x,y])=>[(x-dx)*C+(y-dy)*S,(y-dy)*C-(x-dx)*S]);
   const range=a=>[Math.min(...a),Math.max(...a)];
-  const add=(u,v,a,b)=>{
-    const p=[[u,v],[u+a,v],[u+a,v+b],[u,v+b]].map(([x,y])=>[x*C-y*S+dx,x*S+y*C+dy]);
-    const axes=[[1,0],[0,1],[C,S],[-S,C]];
+  const add=(u,v,a,b)=>poly([[u,v],[u+a,v],[u+a,v+b],[u,v+b]]);
+  const poly=pts=>{
+    const p=pts.map(([x,y])=>[x*C-y*S+dx,x*S+y*C+dy]);
+    const nrm=i=>[p[i][1]-p[i+1][1],p[i+1][0]-p[i][0]].map((v,_,a)=>v/Math.hypot(...a));
+    const axes=[[1,0],[0,1],nrm(0),nrm(1)];
     if(rs.some(([x0,y0,x1,y1])=>axes.every(([i,j])=>{
       const m=p.map(t=>t[0]*i+t[1]*j),n=[x0*i+y0*j,x1*i+y0*j,x1*i+y1*j,x0*i+y1*j];
       return Math.min(Math.max(...m),Math.max(...n))-Math.max(Math.min(...m),Math.min(...n))>2;
     }))){
       // доля длины доски, нужная на этот кусок (для прямой укладки досок)
-      const c=rs.map(([x0,y0,x1,y1])=>[Math.max(x0,p[0][0]),Math.min(x1,p[1][0]),Math.min(y1,p[2][1])-Math.max(y0,p[0][1])]).filter(t=>t[1]>t[0]&&t[2]>2);
-      p.f=ang||gap?1:Math.min(1,(Math.max(...c.map(t=>t[1]))-Math.min(...c.map(t=>t[0])))/L);out.push(p);
+      p.f=1;
+      if(!gap&&['straight','half','third'].includes(pk)&&+st.dir!==45){
+        const a=+st.dir===90?1:0,b=1-a,range=i=>[Math.min(...p.map(t=>t[i])),Math.max(...p.map(t=>t[i]))],[u0,u1]=range(a),[v0,v1]=range(b);
+        const c=rs.map(r=>[Math.max(r[a],u0),Math.min(r[a+2],u1),Math.min(r[b+2],v1)-Math.max(r[b],v0)]).filter(t=>t[1]>t[0]&&t[2]>2);
+        p.f=Math.min(1,(Math.max(...c.map(t=>t[1]))-Math.min(...c.map(t=>t[0])))/L);
+      }
+      out.push(p);
     }
   };
-  if(pk==='herring'){
-    const [m0,m1]=range(q.map(([x,y])=>(x-y)/(2*l))),[k0,k1]=range(q.map(([x,y])=>(x+y)/(2*w)));
-    const e=Math.ceil(l/w)+2;
+  if(pk==='herring'||pk==='double'){
+    const n=pk==='double'?2:1,v2=w*n;
+    const [m0,m1]=range(q.map(([x,y])=>(x-y)/(2*l))),[k0,k1]=range(q.map(([x,y])=>(x+y)/(2*v2))),e=Math.ceil(l/v2)+2;
     for(let m=Math.floor(m0)-2;m<=m1+2;m++)for(let k=Math.floor(k0)-e;k<=k1+e;k++){
-      const x=k*w+m*l,y=k*w-m*l;add(x,y,L,W);add(x,y+w,W,L);
+      const x=k*v2+m*l,y=k*v2-m*l;
+      for(let j=0;j<n;j++){add(x,y+j*w,L,W);add(x+j*w,y+v2,W,L)}
+    }
+  }else if(pk==='chev45'||pk==='chev60'){
+    const th=(pk==='chev45'?45:30)*Math.PI/180,cw=L*Math.cos(th),h=w/Math.cos(th),d=cw*Math.tan(th);
+    const [x0,x1]=range(q.map(t=>t[0])),[y0,y1]=range(q.map(t=>t[1]));
+    for(let i=Math.floor(x0/cw)-1;i*cw<x1;i++)for(let j=Math.floor((y0-d)/h)-1;j*h<y1+d;j++){
+      const up=i&1,a=j*h+(up?d:0),b=j*h+(up?0:d),t=h-gap;
+      poly([[i*cw,a],[(i+1)*cw,b],[(i+1)*cw,b+t],[i*cw,a+t]]);
     }
   }else{
     const f=pk==='half'?.5:pk==='third'?1/3:0,[x0,x1]=range(q.map(t=>t[0])),[y0,y1]=range(q.map(t=>t[1]));
@@ -79,7 +95,7 @@ function draw(){
   g.setTransform(dpr*s,0,0,dpr*s*k,dpr*ox,dpr*oy);
   if(under)g.drawImage(under,0,0,underW,underW*under.height/under.width);
   groups={};
-  st.r.forEach((r,i)=>(groups[r[5]+'|'+r[6]]??=[]).push(i));
+  st.r.forEach((r,i)=>(groups[WET.test(r[0])?st.wet+'|straight':st.m+'|'+st.p]??=[]).push(i));
   for(const key in groups){
     const ids=groups[key],[mk,pk]=key.split('|');
     const rs=[...ids.map(i=>box(st.r[i])),...st.d.filter(d=>ids.includes(d[0])).map(doorRect)];
@@ -97,7 +113,7 @@ function draw(){
     if(h){g.fillStyle='#b9b2a7';g.fillRect(a,d-h,c-a,h);g.fillStyle='#d6d0c6';g.fillRect(a,b-h,c-a,d-b)}
     g.fillStyle='#f1ede6';g.fillRect(a,b-h,c-a,d-b);
   }
-  if(tab!=='calc'&&st.r[sel]){const r=st.r[sel];g.strokeStyle='#F0BD4F';g.lineWidth=3/s;g.strokeRect(r[1],r[2],r[3],r[4])}
+  if(tab==='plan'&&st.r[sel]){const r=st.r[sel];g.strokeStyle='#F0BD4F';g.lineWidth=3/s;g.strokeRect(r[1],r[2],r[3],r[4])}
   g.textAlign='center';g.font=`600 ${12/s}px system-ui`;g.lineWidth=3/s;g.strokeStyle='#000b';g.fillStyle='#fff';
   st.r.forEach(r=>[r[0],(r[3]*r[4]/1e6).toFixed(1)+' м²'].forEach((t,n)=>{const x=r[1]+r[3]/2,y=r[2]+r[4]/2+n*15/s;g.save();g.translate(x,y);g.scale(1,1/k);g.strokeText(t,0,0);g.fillText(t,0,0);g.restore()}));
 }
@@ -110,7 +126,7 @@ function calc(){
     const extra=MAT[mk]&&mk!=='lam'&&mk!=='par'||mk==='own'?`Клей ≈ ${Math.ceil(area*5/25)} меш. по 25 кг`:`Подложка ≈ ${Math.ceil(area*1.05)} м²`;
     out.push({mk,title:`${name}, ${PAT[pk].toLowerCase()}`,rooms:ids.map(i=>st.r[i][0].replace(/</g,'&lt;')).join(', '),line:`${area.toFixed(1)} м² · ${need} шт · ${packs} уп. (${m2.toFixed(1)} м²)`,extra,price,sum});
   }
-  const per=st.r.filter(r=>!r[5].startsWith('t')&&r[5]!=='own').reduce((a,r)=>a+2*(r[3]+r[4]),0)-st.d.filter(d=>!st.r[d[0]][5].startsWith('t')).reduce((a,d)=>a+2*d[3],0);
+  const per=st.r.filter(r=>!WET.test(r[0])).reduce((a,r)=>a+2*(r[3]+r[4]),0)-st.d.filter(d=>!WET.test(st.r[d[0]][0])).reduce((a,d)=>a+2*d[3],0);
   return {out,total,plinth:Math.max(0,per/1000),area:st.r.reduce((a,r)=>a+r[3]*r[4]/1e6,0)};
 }
 const opt=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
@@ -121,10 +137,12 @@ function panel(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   const rooms=`<select id="sel">${opt(Object.fromEntries(st.r.map((r,i)=>[i,r[0].replace(/</g,'&lt;')])),String(sel))}</select>`;
   if(tab==='floor'){
-    p.innerHTML=`<div class="g">${rooms}<button id="allr">Такой пол во все сухие</button><select id="m">${opt(Object.fromEntries(Object.keys(MAT).map(k=>[k,MAT[k][0]])),r[5])}</select><select id="pt">${opt(PAT,r[6])}</select></div>`+
-    (r[5]==='own'?`<div class="g">${inp('Длина, мм','o0',st.own[0])}${inp('Ширина, мм','o1',st.own[1])}${inp('В упаковке, шт','o2',st.own[2])}</div>`:'')+'<label>Узор двигается пальцем по плану.</label>';
-    on('m',e=>r[5]=e.value);on('pt',e=>r[6]=e.value);
-    on('allr',()=>st.r.forEach(q=>{if(!/Ванн|Туалет|Сануз|Лодж|Кух/.test(q[0])){q[5]=r[5];q[6]=r[6]}}),'onclick');
+    const chips=(o,v,id)=>`<div class="chips">${Object.entries(o).map(([k,n])=>`<button data-${id}="${k}" class="${k==v?'on':''}">${n}</button>`).join('')}</div>`;
+    const mats=Object.fromEntries(Object.keys(MAT).map(k=>[k,MAT[k][0]]));
+    p.innerHTML=`<label>Рисунок</label>${chips(PAT,st.p,'p')}<label>Направление</label>${chips(DIR,st.dir,'dir')}<div class="g"><label>Пол в квартире<select id="m">${opt(mats,st.m)}</select></label><label>Санузлы и лоджия<select id="wm">${opt(Object.fromEntries(Object.entries(mats).filter(([k])=>k[0]==='t')),st.wet)}</select></label>${inp('Цена пола за м², ₸','pf',st.price[st.m]||'')}${inp('Цена плитки за м², ₸','pw',st.price[st.wet]||'')}</div>`+
+    (st.m==='own'?`<div class="g">${inp('Длина, мм','o0',st.own[0])}${inp('Ширина, мм','o1',st.own[1])}${inp('В упаковке, шт','o2',st.own[2])}</div>`:'')+(st.p.startsWith('chev')?'<label>Для шеврона нужны доски с косым торцом.</label>':'');
+    p.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{Object.assign(st,b.dataset);if(b.dataset.dir)st.dir=+b.dataset.dir;save();refresh()});
+    on('m',e=>st.m=e.value);on('wm',e=>st.wet=e.value);on('pf',e=>st.price[st.m]=+e.value||0);on('pw',e=>st.price[st.wet]=+e.value||0);
     [0,1,2].forEach(i=>on('o'+i,e=>st.own[i]=Math.max(i<2?100:1,+e.value||1)));
   }else if(tab==='plan'){
     const doors=st.d.map((d,i)=>[d,i]).filter(([d])=>d[0]===sel);
@@ -150,10 +168,14 @@ function panel(){
   }
   on('sel',e=>sel=+e.value);
 }
-function refresh(){draw();panel();draw()}
+function summary(){
+  const c=calc();
+  $('sum').innerHTML=c.out.map(o=>`<div><label>${o.mk===st.m?'Пол':'Плитка'}</label><b>${o.line.split(' · ')[2].split(' (')[0]}</b><small>${o.line.split(' · ').slice(0,2).join(' · ')}</small></div>`).join('')+`<div><label>Материалы</label><b>${c.total?Math.round(c.total).toLocaleString('ru')+' ₸':'—'}</b><small>${c.total?'по твоим ценам':'впиши цену'}</small></div>`;
+}
+function refresh(){draw();panel();draw();summary()}
 cv.onpointerdown=e=>{
   const x=(e.offsetX-ox)/s,y=(e.offsetY-oy)/(s*(tilt?.75:1)),i=st.r.findIndex(r=>x>=r[1]&&x<=r[1]+r[3]&&y>=r[2]&&y<=r[2]+r[4]);
-  if(i<0)return;sel=i;const r=st.r[i],key=r[5]+r[6];
+  if(i<0)return;sel=i;const r=st.r[i],key=WET.test(r[0])?st.wet+'straight':st.m+st.p;
   drag={x:e.clientX,y:e.clientY,r,o:[...(tab==='plan'?[r[1],r[2]]:st.off[key]||[0,0])],key};cv.setPointerCapture(e.pointerId);
 };
 cv.onpointermove=e=>{
@@ -168,6 +190,6 @@ $('tpl').onchange=e=>{const n=e.target.value;e.target.value='';if(!n)return;
   // свои правки сохраняются по имени шаблона, чтобы выбор другого их не стёр
   (st.saved??={})[st.name]={r:st.r,d:st.d};Object.assign(st,{name:n},copy(st.saved[n]||TPL[n]));sel=0;under=null;save();refresh()};
 $('b3').onclick=e=>{tilt=!tilt;e.target.classList.toggle('on',tilt);draw()};
-$('bc').onclick=()=>{const r=st.r[sel];st.off[r[5]+r[6]]=[r[1]+r[3]/2,r[2]+r[4]/2];save();refresh()};
+$('bc').onclick=()=>{const r=st.r.filter(q=>!WET.test(q[0])).sort((a,b)=>b[3]*b[4]-a[3]*a[4])[0]||st.r[0];st.off[st.m+st.p]=[r[1]+r[3]/2,r[2]+r[4]/2];save();refresh()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;refresh()});
 addEventListener('resize',draw);refresh();
